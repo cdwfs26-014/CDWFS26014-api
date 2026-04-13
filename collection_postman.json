@@ -1,0 +1,41 @@
+{
+	"info": {
+		"name": "API LEGENDRE - Livraison",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Auth - Login Admin",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"email\": \"admin@legendre.fr\",\n    \"password\": \"password123\"\n}",
+					"options": { "raw": { "language": "json" } }
+				},
+				"url": { "raw": "http://localhost:3000/api/v1/auth/login" }
+			}
+		},
+		{
+			"name": "Tournees - Mes Tournees (Chauffeur)",
+			"request": {
+				"method": "GET",
+				"header": [
+					{ "key": "Authorization", "value": "Bearer <TOKEN_ICI>", "type": "text" }
+				],
+				"url": { "raw": "http://localhost:3000/api/v1/tournees/me" }
+			}
+		},
+		{
+			"name": "Marchandises - Liste (Admin)",
+			"request": {
+				"method": "GET",
+				"header": [
+					{ "key": "Authorization", "value": "Bearer <TOKEN_ICI>", "type": "text" }
+				],
+				"url": { "raw": "http://localhost:3000/api/v1/marchandises" }
+			}
+		}
+	]
+}

@@ -1,0 +1,117 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+// ======================
+// AUTHENTIFICATION
+// ======================
+model User {
+  id       String     @id @default(uuid()) // On respecte le UUID de l'UML
+  email    String     @unique
+  password String
+  role     String     @default("CLIENT") // "ADMIN", "CHAUFFEUR", "CLIENT"
+  
+  // Relations optionnelles selon le rôle
+  chauffeur Chauffeur?
+  client    Client?
+}
+
+// ======================
+// METIER (Issu de ton UML)
+// ======================
+model Chauffeur {
+  id        String    @id @default(uuid())
+  nom       String
+  prenom    String
+  telephone String?
+  
+  // Relation avec User
+  userId    String    @unique
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  // Relation 1-N avec Tournee
+  tournees  Tournee[]
+}
+
+model Client {
+  id         String      @id @default(uuid())
+  nom        String
+  telephone  String?
+  
+  // Relation avec User
+  userId     String      @unique
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  // Relation 1-N avec Livraison
+  livraisons Livraison[]
+}
+
+model Tournee {
+  id          String      @id @default(uuid())
+  date        DateTime
+  
+  // Clé étrangère vers Chauffeur
+  chauffeurId String
+  chauffeur   Chauffeur   @relation(fields: [chauffeurId], references: [id])
+  
+  // Relation 1-N avec Livraison
+  livraisons  Livraison[]
+}
+
+model Livraison {
+  id           String                  @id @default(uuid())
+  heure_prevue DateTime?
+  statut       String                  @default("EN_ATTENTE")
+  
+  // Clés étrangères
+  tourneeId    String
+  tournee      Tournee                 @relation(fields: [tourneeId], references: [id])
+  
+  clientId     String
+  client       Client                  @relation(fields: [clientId], references: [id])
+  
+  adresseId    String
+  adresse      Adresse                 @relation(fields: [adresseId], references: [id])
+  
+  // Table de jointure vers les marchandises
+  marchandises Livraison_Marchandise[]
+}
+
+model Adresse {
+  id          String      @id @default(uuid())
+  rue         String
+  ville       String
+  code_postal String
+  pays        String
+  
+  livraisons  Livraison[]
+}
+
+model Marchandise {
+  id         String                  @id @default(uuid())
+  nom        String
+  poids      Float
+  volume     Float
+  
+  livraisons Livraison_Marchandise[]
+}
+
+// ======================
+// TABLE DE JOINTURE
+// ======================
+model Livraison_Marchandise {
+  livraisonId   String
+  livraison     Livraison   @relation(fields: [livraisonId], references: [id], onDelete: Cascade)
+  
+  marchandiseId String
+  marchandise   Marchandise @relation(fields: [marchandiseId], references: [id], onDelete: Cascade)
+  
+  quantite      Int
+
+  // La clé primaire est la combinaison des deux IDs
+  @@id([livraisonId, marchandiseId])
+}
